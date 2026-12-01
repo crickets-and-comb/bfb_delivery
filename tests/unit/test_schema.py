@@ -47,13 +47,21 @@ def test_upload_titles_require_two_words(model: type[pa.DataFrameModel], column:
         (SpokeRoutesWriteIn, IntermediateColumns.DRIVER_SHEET_NAME),
     ],
 )
+@pytest.mark.parametrize(
+    "check_name, expected_present",
+    [
+        # Need not follow the naming convention.
+        (_TWO_WORDS_CHECK, False),
+        # Still must be non-blank, since titles become sheet and file names.
+        ("str_matches", True),
+    ],
+)
 @typechecked
-def test_download_titles_allow_one_word(model: type[pa.DataFrameModel], column: str) -> None:
-    """Titles we download from Spoke need not follow the naming convention.
+def test_download_title_checks(
+    model: type[pa.DataFrameModel], column: str, check_name: str, expected_present: bool
+) -> None:
+    """Titles we download from Spoke need not follow the naming convention, but are non-blank.
 
     https://github.com/crickets-and-comb/bfb_delivery/issues/143
     """
-    check_names = _check_names(model=model, column=column)
-    assert _TWO_WORDS_CHECK not in check_names
-    # Still must be non-blank, since titles become sheet and file names.
-    assert "str_matches" in check_names
+    assert (check_name in _check_names(model=model, column=column)) == expected_present

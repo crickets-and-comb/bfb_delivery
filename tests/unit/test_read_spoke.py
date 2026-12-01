@@ -406,10 +406,12 @@ class TestCreateManifestsFromSpoke:
             [f"{sheet_name}.csv" for sheet_name in driver_sheet_names]
         )
 
+    @pytest.mark.parametrize("output_type", ["manifest_sheets", "route_csvs"])
     @pytest.mark.parametrize("rename_existing_plan", [False, True])
     @typechecked
     def test_one_word_plan_title(
         self,
+        output_type: str,
         rename_existing_plan: bool,
         mock_plan_responses: list[dict[str, Any]],
         mock_stops_responses_all_hhs_false: list,
@@ -468,11 +470,14 @@ class TestCreateManifestsFromSpoke:
                 start_date=TEST_START_DATE, output_dir=str(tmp_path)
             )
 
-        workbook = pd.ExcelFile(output_path)
-        assert sorted(workbook.sheet_names) == sorted(expected_sheet_names)
-        assert sorted(path.name for path in spoke_output_dir.glob("*")) == sorted(
-            f"{sheet_name}.csv" for sheet_name in expected_sheet_names
-        )
+        if output_type == "manifest_sheets":
+            output_names = list(pd.ExcelFile(output_path).sheet_names)
+            expected_names = expected_sheet_names
+        else:
+            output_names = [path.name for path in spoke_output_dir.glob("*")]
+            expected_names = [f"{sheet_name}.csv" for sheet_name in expected_sheet_names]
+
+        assert sorted(output_names) == sorted(expected_names)
 
     @pytest.mark.parametrize("blank_title", ["", " ", "  \t"])
     @typechecked
