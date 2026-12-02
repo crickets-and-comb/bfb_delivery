@@ -326,7 +326,7 @@ def _validate_order_count(df: pd.DataFrame) -> None:
     too_many_orders_df = df[df[Columns.ORDER_COUNT] > MAX_ORDER_COUNT]
     if not too_many_orders_df.empty:
         raise ValueError(
-            f"Order count exceeds maximum of {MAX_ORDER_COUNT}: " f"{too_many_orders_df}"
+            f"Order count exceeds maximum of {MAX_ORDER_COUNT}: {too_many_orders_df}"
         )
 
     return
@@ -357,11 +357,11 @@ def _validate_col_not_empty(df: pd.DataFrame, column: str) -> None:
     """No nulls or empty strings in column."""
     null_df = df[df[column].isnull()]
     if not null_df.empty:
-        raise ValueError(f"Null values found in {column} column: " f"{null_df}")
+        raise ValueError(f"Null values found in {column} column: {null_df}")
 
     empty_df = df[df[column] == ""]
     if not empty_df.empty:
-        raise ValueError(f"Empty values found in {column} column: " f"{empty_df}")
+        raise ValueError(f"Empty values found in {column} column: {empty_df}")
 
     return
 
@@ -372,7 +372,7 @@ def _validate_greater_than_zero(df: pd.DataFrame, column: str) -> None:
     negative_df = df[df[column] <= 0]
     if not negative_df.empty:
         raise ValueError(
-            f"Values less than or equal to zero found in {column} column: " f"{negative_df}"
+            f"Values less than or equal to zero found in {column} column: {negative_df}"
         )
 
     return
