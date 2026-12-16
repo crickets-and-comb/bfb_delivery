@@ -21,6 +21,10 @@ You pass the filepath of the large route sheet to :code:`split_chunked_route`, a
 
     This will change the "Box Type" column name to "Product Type" to match the Spoke API.
 
+.. note::
+
+    The box-type column in the input sheet can be named "Box Type", "Box", "Product", or "Product Type" (case and surrounding spaces don't matter). Use only one of these; the tool raises an error if it finds more than one.
+
 You must at least pass :code:`input_path` to :code:`split_chunked_route`.
 
 In Python:

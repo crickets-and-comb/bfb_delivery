@@ -393,6 +393,43 @@ class TestSplitChunkedRoute:
         _format_and_validate_neighborhood(df=neighborhood_df)
         assert neighborhood_df[Columns.NEIGHBORHOOD].equals(split_data[Columns.NEIGHBORHOOD])
 
+    @pytest.mark.parametrize(
+        "alias", ["Box Type", "Box", "Product", "Product Type", "product"]
+    )
+    @typechecked
+    def test_box_type_column_aliases(
+        self, alias: str, mock_chunked_sheet_raw: Path, tmp_path: Path
+    ) -> None:
+        """Input box-type column can go by any accepted name.
+
+        https://github.com/crickets-and-comb/bfb_delivery/issues/142
+        """
+        input_path = tmp_path / "aliased_chunked_sheet.xlsx"
+        # errors="raise" guards against silently testing nothing if the fixture changes.
+        pd.read_excel(mock_chunked_sheet_raw).rename(
+            columns={Columns.BOX_TYPE: alias}, errors="raise"
+        ).to_excel(input_path, index=False)
+
+        output_paths = split_chunked_route(output_dir=tmp_path, input_path=input_path)
+        driver_sheet = pd.read_excel(output_paths[0], sheet_name=0)
+        assert driver_sheet.columns.to_list() == SPLIT_ROUTE_COLUMNS
+
+    @typechecked
+    def test_multiple_box_type_columns_raise(
+        self, mock_chunked_sheet_raw: Path, tmp_path: Path
+    ) -> None:
+        """Input with more than one box-type column raises.
+
+        https://github.com/crickets-and-comb/bfb_delivery/issues/142
+        """
+        input_path = tmp_path / "ambiguous_chunked_sheet.xlsx"
+        chunked_sheet = pd.read_excel(mock_chunked_sheet_raw)
+        chunked_sheet["Product"] = chunked_sheet[Columns.BOX_TYPE]
+        chunked_sheet.to_excel(input_path, index=False)
+
+        with pytest.raises(ValueError, match="Found multiple box-type columns"):
+            _ = split_chunked_route(output_dir=tmp_path, input_path=input_path)
+
     @pytest.mark.parametrize("n_books", [0, -1])
     @typechecked
     def test_invalid_n_books(
