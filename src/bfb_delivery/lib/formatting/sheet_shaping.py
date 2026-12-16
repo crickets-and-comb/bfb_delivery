@@ -32,6 +32,7 @@ from bfb_delivery.lib.constants import (
 from bfb_delivery.lib.formatting.data_cleaning import (
     format_and_validate_data,
     format_column_names,
+    standardize_box_type_column,
 )
 from bfb_delivery.lib.formatting.utils import (
     get_book_one_drivers,
@@ -71,6 +72,7 @@ def split_chunked_route(  # noqa: D103
 
     chunked_sheet: pd.DataFrame = pd.read_excel(input_path)
     chunked_sheet.columns = format_column_names(columns=chunked_sheet.columns.to_list())
+    standardize_box_type_column(df=chunked_sheet)
     map_columns(df=chunked_sheet, column_name_map=COLUMN_NAME_MAP, invert_map=False)
     format_and_validate_data(df=chunked_sheet, columns=SPLIT_ROUTE_COLUMNS + [Columns.DRIVER])
     chunked_sheet.sort_values(by=[Columns.DRIVER, Columns.STOP_NO], inplace=True)

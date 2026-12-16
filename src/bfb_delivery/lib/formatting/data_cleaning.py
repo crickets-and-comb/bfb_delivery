@@ -10,10 +10,40 @@ import pandas as pd
 import phonenumbers
 from typeguard import typechecked
 
-from bfb_delivery.lib.constants import ACRONYMS, MAX_ORDER_COUNT, Columns, ProteinOptInValues
+from bfb_delivery.lib.constants import (
+    ACRONYMS,
+    BOX_TYPE_COLUMN_ALIASES,
+    MAX_ORDER_COUNT,
+    Columns,
+    ProteinOptInValues,
+)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
+
+
+@typechecked
+def standardize_box_type_column(df: pd.DataFrame) -> None:
+    """Rename the box-type column to "Box Type" if it goes by an accepted alias.
+
+    Users name this column variously ("Box", "Product", "Product Type", "Box Type").
+    Operates in place. Expects column names already formatted by `format_column_names`.
+
+    Args:
+        df: The DataFrame to standardize.
+
+    Raises:
+        ValueError: If more than one column goes by an accepted box-type name, since we
+            can't tell which to use.
+    """
+    box_type_columns = [column for column in df.columns if column in BOX_TYPE_COLUMN_ALIASES]
+    if len(box_type_columns) > 1:
+        raise ValueError(
+            f"Found multiple box-type columns: {box_type_columns}. "
+            f"Use only one column named one of {BOX_TYPE_COLUMN_ALIASES}."
+        )
+    if box_type_columns:
+        df.rename(columns={box_type_columns[0]: Columns.BOX_TYPE}, inplace=True)
 
 
 @typechecked

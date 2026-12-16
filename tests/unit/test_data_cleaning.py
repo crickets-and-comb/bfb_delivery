@@ -12,6 +12,7 @@ import pytest
 from typeguard import typechecked
 
 from bfb_delivery.lib.constants import (
+    BOX_TYPE_COLUMN_ALIASES,
     MAX_ORDER_COUNT,
     Columns,
     ProteinOptInValues,
@@ -20,6 +21,7 @@ from bfb_delivery.lib.formatting.data_cleaning import (
     _validate_stop_no,
     format_and_validate_data,
     format_column_names,
+    standardize_box_type_column,
 )
 
 INVALID_NUMBERS: Final[list[str]] = [
@@ -50,6 +52,43 @@ class TestFormatColumnNames:
 
 # TODO: Test nulls, empty strings, and whitespace.
 # https://github.com/crickets-and-comb/bfb_delivery/issues/91
+class TestStandardizeBoxTypeColumn:
+    """Test the standardize_box_type_column function.
+
+    https://github.com/crickets-and-comb/bfb_delivery/issues/142
+    """
+
+    @pytest.mark.parametrize("alias", BOX_TYPE_COLUMN_ALIASES)
+    @typechecked
+    def test_renames_alias_to_box_type(self, alias: str) -> None:
+        """Any accepted alias is renamed to "Box Type"."""
+        df = pd.DataFrame({Columns.NAME: ["Recipient One"], alias: ["Basic"]})
+        standardize_box_type_column(df=df)
+        assert df.columns.to_list() == [Columns.NAME, Columns.BOX_TYPE]
+
+    @typechecked
+    def test_no_box_type_column_is_noop(self) -> None:
+        """A DataFrame without a box-type column is left alone."""
+        df = pd.DataFrame({Columns.NAME: ["Recipient One"], Columns.NOTES: ["Hi."]})
+        standardize_box_type_column(df=df)
+        assert df.columns.to_list() == [Columns.NAME, Columns.NOTES]
+
+    @pytest.mark.parametrize(
+        "aliases",
+        [
+            [first, second]
+            for i, first in enumerate(BOX_TYPE_COLUMN_ALIASES)
+            for second in BOX_TYPE_COLUMN_ALIASES[i + 1 :]
+        ],
+    )
+    @typechecked
+    def test_multiple_box_type_columns_raise(self, aliases: list[str]) -> None:
+        """More than one box-type column is ambiguous, so raise."""
+        df = pd.DataFrame({alias: ["Basic"] for alias in aliases})
+        with pytest.raises(ValueError, match="Found multiple box-type columns"):
+            standardize_box_type_column(df=df)
+
+
 class TestFormatAndValidateData:
     """Test the format_and_validate_data function."""
 

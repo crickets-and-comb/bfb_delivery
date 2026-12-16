@@ -122,6 +122,16 @@ SPOKE_DATE_FORMAT: Final[str] = "%Y-%m-%d"
 
 COLUMN_NAME_MAP: Final[dict[str, str]] = {Columns.BOX_TYPE: Columns.PRODUCT_TYPE}
 
+# Names users give the box-type column in input route spreadsheets, after title-casing.
+# We standardize whichever one is present to Columns.BOX_TYPE.
+# https://github.com/crickets-and-comb/bfb_delivery/issues/142
+BOX_TYPE_COLUMN_ALIASES: Final[list[str]] = [
+    Columns.BOX_TYPE,
+    "Box",
+    "Product",
+    Columns.PRODUCT_TYPE,
+]
+
 
 COMBINED_ROUTES_COLUMNS: Final[list[str]] = [
     Columns.STOP_NO,
@@ -410,7 +420,9 @@ create the directory if it doesn't exist.
 
 .. note::
 
-    Renames "Box Type" column name to "Product Type", per Spoke API.
+    Renames "Box Type" column name to "Product Type", per Spoke API. The input box-type
+    column may instead be named "Box", "Product", or "Product Type", but only one of these
+    may be present.
 
 .. note::
 
